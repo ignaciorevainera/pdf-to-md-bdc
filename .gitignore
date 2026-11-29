@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+*.log
+manifest.json
+01_input_pdfs/
+02_output_md/
+03_control/
+04_uploads_backup/
