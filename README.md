@@ -49,3 +49,20 @@ pytest -v
 python -m pdf_to_md.pipeline --input-dir ./01_input_pdfs --output-dir ./02_output_md --state-dir ./03_control
 python -m pdf_to_md.pipeline --input-file ./archivo.pdf --output-dir ./02_output_md --state-dir ./03_control --category estudio --tags redes,apuntes
 ```
+
+### Interfaz Web (Gradio)
+
+Instalación y ejecución local:
+
+```bash
+pip install -e ".[ui]"
+pdf-to-md-ui
+# o bien:
+python -m pdf_to_md.web_ui
+```
+
+En Google Colab, usá la celda opcional al final de `notebooks/run_colab.ipynb` para instalar `.[ui]` y lanzar la interfaz con enlace público (`--share`):
+
+```bash
+python -m pdf_to_md.web_ui --share
+```

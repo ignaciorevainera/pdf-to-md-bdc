@@ -110,13 +110,14 @@ def test_run_colab_notebook_structure_and_decoupling():
 
     assert nb["nbformat"] == 4
     code_cells = [cell for cell in nb["cells"] if cell["cell_type"] == "code"]
-    assert len(code_cells) == 5
+    assert len(code_cells) == 6
 
     full_source = "\n".join("".join(cell["source"]) for cell in code_cells)
     assert "drive.mount" in full_source
     assert "pdf_to_md.pipeline" in full_source
     assert "launch_uploader" in full_source
     assert "runtime.unassign()" in full_source
+    assert "pdf_to_md.web_ui" in full_source
     assert "#@param" in full_source
 
     for forbidden in ("pdfplumber", "yaml.safe_dump", "ipywidgets", "re.sub"):
