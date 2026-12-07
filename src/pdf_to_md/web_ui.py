@@ -1,5 +1,8 @@
+import argparse
+from collections.abc import Sequence
 from pathlib import Path
 import tempfile
+from typing import Any
 import zipfile
 
 from pdf_to_md.pipeline import process_single_pdf
@@ -78,3 +81,71 @@ def convert_uploaded_files(
     if issues:
         status = f"{status}. Issues: {'; '.join(issues)}"
     return (first_preview, str(zip_path), status)
+
+
+def _import_gradio() -> Any:
+    try:
+        import gradio as gr
+    except ImportError as exc:
+        raise ImportError(
+            'Gradio is required to launch the web UI. Install it with: pip install -e ".[ui]"'
+        ) from exc
+    return gr
+
+
+def build_ui() -> Any:
+    """Build and return the Gradio Blocks interface for PDF-to-Markdown conversion."""
+    gr = _import_gradio()
+
+    with gr.Blocks(title="PDF to Markdown") as demo:
+        gr.Markdown("# PDF to Markdown")
+        file_input = gr.File(
+            file_count="multiple",
+            file_types=[".pdf"],
+            label="Subir PDF(s)",
+        )
+        with gr.Accordion("Opciones avanzadas", open=False):
+            include_metadata = gr.Checkbox(
+                value=True,
+                label="Incluir metadata YAML",
+            )
+        convert_btn = gr.Button("Convertir", variant="primary")
+        status_output = gr.Textbox(label="Estado", interactive=False)
+        download_output = gr.File(label="Descargar resultado")
+        preview_output = gr.Markdown(label="Vista previa")
+
+        convert_btn.click(
+            fn=convert_uploaded_files,
+            inputs=[file_input, include_metadata],
+            outputs=[preview_output, download_output, status_output],
+        )
+
+    return demo
+
+
+def launch_ui(share: bool = False, server_port: int | None = None) -> None:
+    """Build and launch the Gradio web interface."""
+    demo = build_ui()
+    demo.launch(share=share, server_port=server_port)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    """Parse CLI arguments and launch the Gradio web interface."""
+    parser = argparse.ArgumentParser(description="Launch the PDF to Markdown Gradio web UI.")
+    parser.add_argument(
+        "--share",
+        action="store_true",
+        help="Create a public Gradio share link.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=None,
+        help="Server port for the Gradio web UI.",
+    )
+    args = parser.parse_args(argv)
+    launch_ui(share=args.share, server_port=args.port)
+
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,9 @@ import sys
 from types import SimpleNamespace
 import zipfile
 
-from pdf_to_md.web_ui import convert_uploaded_files
+import pytest
+
+from pdf_to_md.web_ui import _import_gradio, build_ui, convert_uploaded_files, main
 
 
 def test_convert_uploaded_files_empty_inputs():
@@ -91,3 +93,36 @@ def test_imports_work_without_gradio(monkeypatch):
 
     assert hasattr(pkg, "__version__")
     assert callable(web_ui.convert_uploaded_files)
+
+
+def test_import_gradio_missing_raises_helpful_error(monkeypatch):
+    monkeypatch.setitem(sys.modules, "gradio", None)
+    with pytest.raises(ImportError, match=r'pip install -e "\.\[ui\]"'):
+        _import_gradio()
+
+
+def test_build_ui():
+    gr = pytest.importorskip("gradio")
+    demo = build_ui()
+    assert isinstance(demo, gr.Blocks)
+
+
+def test_main_parses_cli_args(monkeypatch):
+    web_ui = importlib.import_module("pdf_to_md.web_ui")
+    calls: list[tuple[bool, int | None]] = []
+
+    def fake_launch_ui(share: bool = False, server_port: int | None = None) -> None:
+        calls.append((share, server_port))
+
+    monkeypatch.setattr(web_ui, "launch_ui", fake_launch_ui)
+
+    web_ui.main([])
+    web_ui.main(["--share", "--port", "7860"])
+
+    assert calls == [(False, None), (True, 7860)]
+
+
+def test_main_help_exits_zero():
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--help"])
+    assert exc_info.value.code == 0
