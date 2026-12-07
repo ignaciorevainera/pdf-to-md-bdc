@@ -17,6 +17,10 @@ dependencies = [
 dev = [
     "pytest>=8.0",
 ]
+ui = ["gradio>=4.0,<6.0"]
+
+[project.scripts]
+pdf-to-md-ui = "pdf_to_md.web_ui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
