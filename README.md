@@ -26,16 +26,6 @@ Conversor modular en Python (`pdf_to_md`) para transformar documentos PDF hetero
 └── 04_uploads_backup/
 ```
 
-## Uso en Google Colab
-
-Abrí `Colab Notebooks/run_colab.ipynb` en Google Drive y ejecutá las celdas en orden:
-
-1. Montar Google Drive y definir rutas base.
-2. Clonar/actualizar este repositorio (`https://github.com/ignaciorevainera/pdf-to-md-bdc.git`) e instalar el paquete.
-3. **Opción A:** ejecutar el procesamiento por lotes sobre `01_input_pdfs/`.
-4. **Opción B:** subir uno o varios PDFs individuales con categoría, tags, respaldo y descarga opcional.
-5. Desconectar el runtime (`runtime.unassign()`).
-
 ## Uso local y pruebas
 
 ```bash
